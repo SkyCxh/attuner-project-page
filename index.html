@@ -230,7 +230,7 @@
   <div class="section-width">
     <div class="section-heading">
       <h2>Native Serving: vLLM &amp; SGLang</h2>
-      <p>Zero-fork, zero-recomputation deployment into stock <strong>vLLM (&gt;=0.34)</strong> and <strong>SGLang (&gt;=1.0)</strong>, sharing one engine-agnostic <code>ArtifactKVStore</code> across Merged HF weights and Single-Engine PEFT LoRA.</p>
+      <p>Native, recomputation-free deployment on stock <strong>vLLM (&gt;=0.34)</strong> and <strong>SGLang (&gt;=1.0)</strong>, sharing one engine-agnostic <code>ArtifactKVStore</code> across Merged HF weights and Single-Engine PEFT LoRA. <a href="https://skycxh.github.io/blog/2026/attuner-vllm-sglang-serving/" target="_blank" rel="noopener noreferrer">Read the technical blog &nearr;</a></p>
     </div>
 
     <div class="serving-metrics" aria-label="Serving efficiency highlights">
@@ -290,7 +290,7 @@
           </tfoot>
         </table>
       </div>
-      <p class="results-note">Qwen3-4B (Merged) on NVIDIA L4 24GB, continuous batching (<code>bs=0</code>), 100% RAM-resident. <code>Full</code> disables L1 prefix caching (full-recompute baseline); <code>PIC+ATTUNER</code> enables L1+L2 synergy. <a href="https://github.com/EIT-NLP/Agentic-Context-KV-Reuse/blob/main/docs/SERVING.md" target="_blank" rel="noopener noreferrer">Serving guide &nearr;</a></p>
+      <p class="results-note">Qwen3-4B (Merged) on NVIDIA L4 24GB, continuous batching (<code>bs=0</code>), 100% RAM-resident. <code>Full</code> disables L1 prefix caching (full-recompute baseline); <code>PIC+ATTUNER</code> enables L1+L2 synergy. <a href="https://github.com/EIT-NLP/Agentic-Context-KV-Reuse/blob/main/docs/SERVING.md" target="_blank" rel="noopener noreferrer">Serving guide &nearr;</a> · <a href="https://skycxh.github.io/blog/2026/attuner-vllm-sglang-serving/" target="_blank" rel="noopener noreferrer">Technical blog &nearr;</a></p>
     </div>
 
     <div id="serving-8k" class="results-panel" role="tabpanel" aria-labelledby="tab-serving-8k" hidden>
@@ -312,7 +312,7 @@
           </tbody>
         </table>
       </div>
-      <p class="results-note">Single-request median latency on NVIDIA L4 24GB (8K cached artifact + 24 online query tokens). Single-Engine PEFT LoRA adds only +0.4 ms/tok on SGLang 1.0 (2.06× E2E-32). <a href="https://github.com/EIT-NLP/Agentic-Context-KV-Reuse/blob/main/docs/SERVING.md" target="_blank" rel="noopener noreferrer">Serving guide &nearr;</a></p>
+      <p class="results-note">Single-request median latency on NVIDIA L4 24GB (8K cached artifact + 24 online query tokens). Single-Engine PEFT LoRA adds only +0.4 ms/tok on SGLang 1.0 (2.06× E2E-32). <a href="https://github.com/EIT-NLP/Agentic-Context-KV-Reuse/blob/main/docs/SERVING.md" target="_blank" rel="noopener noreferrer">Serving guide &nearr;</a> · <a href="https://skycxh.github.io/blog/2026/attuner-vllm-sglang-serving/" target="_blank" rel="noopener noreferrer">Technical blog &nearr;</a></p>
     </div>
 
     <div id="serving-triton" class="results-panel" role="tabpanel" aria-labelledby="tab-serving-triton" hidden>
@@ -335,7 +335,7 @@
           </tbody>
         </table>
       </div>
-      <p class="results-note">All Triton scatter lengths verified 100% bitwise equal (<code>torch.equal</code>) to the PyTorch reference. RAM-resident MuSiQue Shard 0 (<code>n=805</code>) completes in <strong>13.81 s</strong> on A100 vLLM. <a href="https://github.com/EIT-NLP/Agentic-Context-KV-Reuse/blob/main/docs/SERVING.md" target="_blank" rel="noopener noreferrer">Serving guide &nearr;</a></p>
+      <p class="results-note">All Triton scatter lengths verified 100% bitwise equal (<code>torch.equal</code>) to the PyTorch reference. RAM-resident MuSiQue Shard 0 (<code>n=805</code>) completes in <strong>13.81 s</strong> on A100 vLLM. <a href="https://github.com/EIT-NLP/Agentic-Context-KV-Reuse/blob/main/docs/SERVING.md" target="_blank" rel="noopener noreferrer">Serving guide &nearr;</a> · <a href="https://skycxh.github.io/blog/2026/attuner-vllm-sglang-serving/" target="_blank" rel="noopener noreferrer">Technical blog &nearr;</a></p>
     </div>
   </div>
 </section>
@@ -358,7 +358,7 @@
 </section>
 </main>
 <footer class="site-footer">
-  <p><a href="https://arxiv.org/abs/2609.36722" target="_blank" rel="noopener noreferrer">Paper</a> · <a href="https://huggingface.co/papers/2609.36722" target="_blank" rel="noopener noreferrer">Hugging Face</a> · <a href="https://github.com/EIT-NLP/Agentic-Context-KV-Reuse" target="_blank" rel="noopener noreferrer">Code</a> · <a href="https://github.com/EIT-NLP/Agentic-Context-KV-Reuse/blob/main/docs/SERVING.md" target="_blank" rel="noopener noreferrer">Serving Guide</a> · <a href="#top">Back to top</a></p>
+  <p><a href="https://arxiv.org/abs/2609.36722" target="_blank" rel="noopener noreferrer">Paper</a> · <a href="https://huggingface.co/papers/2609.36722" target="_blank" rel="noopener noreferrer">Hugging Face</a> · <a href="https://github.com/EIT-NLP/Agentic-Context-KV-Reuse" target="_blank" rel="noopener noreferrer">Code</a> · <a href="https://skycxh.github.io/blog/2026/attuner-vllm-sglang-serving/" target="_blank" rel="noopener noreferrer">Blog</a> · <a href="https://github.com/EIT-NLP/Agentic-Context-KV-Reuse/blob/main/docs/SERVING.md" target="_blank" rel="noopener noreferrer">Serving Guide</a> · <a href="#top">Back to top</a></p>
 </footer>
 </body>
 </html>
