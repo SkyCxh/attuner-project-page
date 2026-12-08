@@ -49,4 +49,3 @@ function wireCopyButton(buttonSelector, sourceSelector, statusSelector, labelCop
 }
 
 wireCopyButton('#copy-citation', '#bibtex', '#copy-status', 'Copied ✓', 'Select & copy');
-wireCopyButton('#copy-serving', '#serving-cmd', '#copy-serving-status', 'Copied ✓', 'Select & copy');

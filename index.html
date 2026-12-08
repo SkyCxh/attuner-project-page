@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="ATTUNER learns to read independently cached artifacts through query-side adaptation, preserving original artifact KV at near-PIC latency.">
   <title>ATTUNER: Recomputation-Free Agentic Context KV Reuse</title>
-  <link rel="stylesheet" href="styles.css?v=serving-20261208">
-  <script src="app.js?v=serving-20261208" defer></script>
+  <link rel="stylesheet" href="styles.css?v=serving-20261208b">
+  <script src="app.js?v=serving-20261208b" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -51,7 +51,7 @@
     <a class="button" href="#demo"><img class="button-icon" src="assets/icon-demo.svg" width="17" height="17" alt="" aria-hidden="true">Demo</a>
   </div>
   <nav class="section-nav" aria-label="Page sections">
-    <a href="#serving">Serving (vLLM &amp; SGLang)</a><a href="#method">Method</a><a href="#results">Results</a><a href="#analysis">Analysis</a><a href="#citation">BibTeX</a>
+    <a href="#method">Method</a><a href="#results">Results</a><a href="#analysis">Analysis</a><a href="#serving">Serving</a><a href="#citation">BibTeX</a>
   </nav>
   <p class="hero-update">
     <a href="#serving"><span class="update-badge">New · 2026-12</span> Zero-fork native serving for <strong>vLLM (&gt;=0.34)</strong> &amp; <strong>SGLang (&gt;=1.0)</strong> with fused Triton KV scatter — up to <strong>9.5×</strong> 8K TTFT &amp; <strong>1.68×</strong> E2E throughput &rarr;</a>
@@ -72,138 +72,6 @@
       </video>
     </div>
 
-  </div>
-</section>
-
-<section id="serving" class="serving-section section-width">
-  <div class="section-heading">
-    <h2>Native Serving: vLLM &amp; SGLang</h2>
-    <p>Zero-fork, zero-recomputation deployment into stock <strong>vLLM (&gt;=0.34)</strong> and <strong>SGLang (&gt;=1.0)</strong>, sharing one engine-agnostic <code>ArtifactKVStore</code> across Merged HF weights and Single-Engine PEFT LoRA.</p>
-  </div>
-
-  <div class="serving-metrics" aria-label="Serving efficiency highlights">
-    <div class="metric-card">
-      <div class="metric-value">9.47× / 9.49×</div>
-      <div class="metric-label">8K TTFT Speedup (L4, Warm-L2)</div>
-      <div class="metric-sub">vLLM 0.34 (176.8 ms) &amp; SGLang 1.0 (171.9 ms; <strong>29.01×</strong> warm-L1)</div>
-    </div>
-    <div class="metric-card">
-      <div class="metric-value">1.67× / 1.68×</div>
-      <div class="metric-label">6-Dataset E2E Throughput (12/12 Wins)</div>
-      <div class="metric-sub">n = 5,914 continuous batching on L4 (up to <strong>2.39×</strong> on BigCodeBench)</div>
-    </div>
-    <div class="metric-card">
-      <div class="metric-value">5.15×–7.73×</div>
-      <div class="metric-label">Fused Single-Kernel Triton Scatter</div>
-      <div class="metric-sub">~1.29 TB/s HBM2 at 8K on A100, 50% host RAM savings, bitwise parity</div>
-    </div>
-  </div>
-
-  <div class="serving-pillars">
-    <div><strong>Fused Triton KV Scatter.</strong> Replaces 36-layer (vLLM) / 72-call (SGLang) Python loops with one fused kernel (<code>grid=(T, L)</code>) and automatic PyTorch fallback.</div>
-    <div><strong>Half-RAM Token-First Pinned DMA.</strong> Stores packed KV in <code>[T, L, H_kv, 2*D]</code> pinned RAM (50% RAM savings) so L1-skip and block slices stay contiguous and pinned.</div>
-    <div><strong>L1 GPU + L2 PIC Synergy.</strong> Preserves native L1 GPU prefix hits (vLLM prefix caching &amp; SGLang RadixCache) and transfers only uncached suffixes from L2 pinned RAM.</div>
-  </div>
-
-  <div class="results-tabs" role="tablist" aria-label="Native serving efficiency tables">
-    <button type="button" id="tab-serving-e2e" role="tab" aria-selected="true" aria-controls="serving-e2e" tabindex="0">6-Dataset E2E (L4)</button>
-    <button type="button" id="tab-serving-8k" role="tab" aria-selected="false" aria-controls="serving-8k" tabindex="-1">8K Latency (L4)</button>
-    <button type="button" id="tab-serving-triton" role="tab" aria-selected="false" aria-controls="serving-triton" tabindex="-1">Triton &amp; A100 Ablation</button>
-  </div>
-
-  <div id="serving-e2e" class="results-panel" role="tabpanel" aria-labelledby="tab-serving-e2e">
-    <div class="data-table-wrap" tabindex="0" role="region" aria-label="6-dataset continuous-batching E2E throughput table">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Dataset (n)</th>
-            <th class="num">vLLM Full</th>
-            <th class="num">vLLM PIC+ATTUNER</th>
-            <th class="num">vLLM Speedup</th>
-            <th class="num">SGLang Full</th>
-            <th class="num">SGLang PIC+ATTUNER</th>
-            <th class="num">SGLang Speedup</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>BigCodeBench (667)</td><td class="num">1723.4 s</td><td class="num"><strong>825.9 s</strong></td><td class="num accent">2.09×</td><td class="num">1858.9 s</td><td class="num"><strong>776.9 s</strong></td><td class="num accent">2.39×</td></tr>
-          <tr><td>LogicBench (760)</td><td class="num">1044.0 s</td><td class="num"><strong>521.6 s</strong></td><td class="num accent">2.00×</td><td class="num">1164.8 s</td><td class="num"><strong>524.0 s</strong></td><td class="num accent">2.22×</td></tr>
-          <tr><td>MuSiQue (2,417)</td><td class="num">341.1 s</td><td class="num"><strong>172.7 s</strong></td><td class="num accent">1.98×</td><td class="num">351.0 s</td><td class="num"><strong>226.2 s</strong></td><td class="num accent">1.55×</td></tr>
-          <tr><td>CHAMP (223)</td><td class="num">822.0 s</td><td class="num"><strong>568.0 s</strong></td><td class="num accent">1.45×</td><td class="num">755.0 s</td><td class="num"><strong>574.1 s</strong></td><td class="num accent">1.32×</td></tr>
-          <tr><td>MedCalc-Bench (1,100)</td><td class="num">1267.5 s</td><td class="num"><strong>881.4 s</strong></td><td class="num accent">1.44×</td><td class="num">1447.3 s</td><td class="num"><strong>968.1 s</strong></td><td class="num accent">1.49×</td></tr>
-          <tr><td>TheoremQA (747)</td><td class="num">754.5 s</td><td class="num"><strong>601.2 s</strong></td><td class="num accent">1.25×</td><td class="num">751.2 s</td><td class="num"><strong>701.6 s</strong></td><td class="num accent">1.07×</td></tr>
-        </tbody>
-        <tfoot>
-          <tr><td><strong>Total (5,914 examples)</strong></td><td class="num"><strong>5952.5 s</strong></td><td class="num"><strong>3570.8 s</strong></td><td class="num accent"><strong>1.67×</strong></td><td class="num"><strong>6328.1 s</strong></td><td class="num"><strong>3770.9 s</strong></td><td class="num accent"><strong>1.68×</strong></td></tr>
-        </tfoot>
-      </table>
-    </div>
-    <p class="results-note">Qwen3-4B (Merged) on NVIDIA L4 24GB, continuous batching (<code>bs=0</code>), 100% RAM-resident. <code>Full</code> disables L1 prefix caching (full-recompute baseline); <code>PIC+ATTUNER</code> enables L1+L2 synergy.</p>
-  </div>
-
-  <div id="serving-8k" class="results-panel" role="tabpanel" aria-labelledby="tab-serving-8k" hidden>
-    <div class="data-table-wrap" tabindex="0" role="region" aria-label="Single-request 8K latency table">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Engine (L4 24GB, 8K context)</th>
-            <th class="num">Full TTFT</th>
-            <th class="num">PIC+ATTUNER TTFT (Warm-L2)</th>
-            <th class="num">TTFT Speedup</th>
-            <th class="num">Decode TPOT</th>
-            <th class="num">E2E (32 tok)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>vLLM 0.34</strong> (Merged)</td><td class="num">1674.4 ms</td><td class="num"><strong>176.8 ms</strong></td><td class="num accent">9.47×</td><td class="num">38.0 ms/tok (0 overhead)</td><td class="num accent">2.10×</td></tr>
-          <tr><td><strong>SGLang 1.0</strong> (Merged)</td><td class="num">1631.1 ms</td><td class="num"><strong>171.9 ms</strong> <span class="muted-inline">(Warm-L1: 56.2 ms)</span></td><td class="num accent">9.49× <span class="muted-inline">(29.01× L1)</span></td><td class="num">37.6 ms/tok (0 overhead)</td><td class="num accent">2.08×</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="results-note">Single-request median latency on NVIDIA L4 24GB (8K cached artifact + 24 online query tokens). Single-Engine PEFT LoRA adds only +0.4 ms/tok on SGLang 1.0 (2.06× E2E-32).</p>
-  </div>
-
-  <div id="serving-triton" class="results-panel" role="tabpanel" aria-labelledby="tab-serving-triton" hidden>
-    <div class="data-table-wrap" tabindex="0" role="region" aria-label="A100 Triton scatter microbenchmark and BigCodeBench ablation">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>A100-40GB Benchmark (Qwen3-4B)</th>
-            <th class="num">PyTorch / Baseline</th>
-            <th class="num">Optimized (Triton / L1+L2)</th>
-            <th class="num">Speedup</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>Scatter 512 tok (72 MB) · vLLM / SGLang</td><td class="num">0.770 ms / 1.141 ms</td><td class="num"><strong>0.150 ms / 0.148 ms</strong></td><td class="num accent">5.15× / 7.73×</td></tr>
-          <tr><td>Scatter 4096 tok (576 MB) · vLLM / SGLang</td><td class="num">3.204 ms / 1.967 ms</td><td class="num"><strong>0.945 ms / 0.920 ms</strong></td><td class="num accent">3.39× / 2.14×</td></tr>
-          <tr><td>Scatter 8192 tok (1152 MB) · vLLM / SGLang</td><td class="num">6.155 ms / 3.659 ms</td><td class="num"><strong>1.835 ms / 1.787 ms</strong></td><td class="num accent">3.35× / 2.05× (~1.29 TB/s)</td></tr>
-          <tr><td>BigCodeBench (n=667) · vLLM Full vs. Old PIC</td><td class="num">326.7 s (Full) / 350.0 s (Old PIC)</td><td class="num"><strong>260.7 s</strong> (Triton+Half-RAM, L1 off)</td><td class="num accent">1.25× vs. Full / 1.34× vs. Old</td></tr>
-          <tr><td>BigCodeBench (n=667) · vLLM Full vs. L1+L2</td><td class="num">326.7 s (Full) / 350.0 s (Old PIC)</td><td class="num"><strong>160.5 s</strong> (Triton+Half-RAM+L1 on)</td><td class="num accent">2.04× vs. Full / 2.18× vs. Old</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="results-note">All Triton scatter lengths verified 100% bitwise equal (<code>torch.equal</code>) to the PyTorch reference. RAM-resident MuSiQue Shard 0 (<code>n=805</code>) completes in <strong>13.81 s</strong> on A100 vLLM.</p>
-  </div>
-
-  <div class="serving-quickstart">
-    <div class="citation-block">
-      <div class="citation-toolbar">
-        <span>Quickstart · vLLM &amp; SGLang</span>
-        <div class="toolbar-actions">
-          <a href="https://github.com/EIT-NLP/Agentic-Context-KV-Reuse/blob/main/docs/SERVING.md" target="_blank" rel="noopener noreferrer">Full Serving Guide &nearr;</a>
-          <button id="copy-serving" type="button">Copy</button>
-        </div>
-      </div>
-      <pre id="serving-cmd"># 1. Export zero-overhead Merged HF weights (and optional PEFT LoRA)
-python -m attuner.export --adapter "$ADAPTER" --base-model "$MODEL" \
-  --merged-out models/Qwen3-4B-Attuner-Merged --overwrite
-
-# 2. Launch stock vLLM V1 or SGLang 1.0 against the shared ArtifactKVStore
-python -m attuner.serving.serve vllm   --base-model "$MODEL" --merged-model models/Qwen3-4B-Attuner-Merged --mode merged --kv-store-dir /tmp/attuner_pic_kv_store --max-memory-gb 32 --exec
-python -m attuner.serving.serve sglang --base-model "$MODEL" --merged-model models/Qwen3-4B-Attuner-Merged --mode merged --kv-store-dir /tmp/attuner_pic_kv_store --max-memory-gb 32 --exec</pre>
-      <span class="sr-only" id="copy-serving-status" role="status"></span>
-    </div>
   </div>
 </section>
 
@@ -355,6 +223,120 @@ python -m attuner.serving.serve sglang --base-model "$MODEL" --merged-model mode
         <figcaption><strong>Adapter controls on Qwen3-4B.</strong> Top: layer ranges trained on 1,024 MuSiQue examples. Bottom: the same L0–35 adapter under Full and PIC. The panels use different training and evaluation sets.</figcaption>
       </figure>
     </article>
+  </div>
+</section>
+
+<section id="serving" class="serving-section">
+  <div class="section-width">
+    <div class="section-heading">
+      <h2>Native Serving: vLLM &amp; SGLang</h2>
+      <p>Zero-fork, zero-recomputation deployment into stock <strong>vLLM (&gt;=0.34)</strong> and <strong>SGLang (&gt;=1.0)</strong>, sharing one engine-agnostic <code>ArtifactKVStore</code> across Merged HF weights and Single-Engine PEFT LoRA.</p>
+    </div>
+
+    <div class="serving-metrics" aria-label="Serving efficiency highlights">
+      <div class="metric-card">
+        <div class="metric-value">9.47× / 9.49×</div>
+        <div class="metric-label">8K TTFT Speedup (L4, Warm-L2)</div>
+        <div class="metric-sub">vLLM 0.34 (176.8 ms) &amp; SGLang 1.0 (171.9 ms; <strong>29.01×</strong> warm-L1)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">1.67× / 1.68×</div>
+        <div class="metric-label">6-Dataset E2E Throughput (12/12 Wins)</div>
+        <div class="metric-sub">n = 5,914 continuous batching on L4 (up to <strong>2.39×</strong> on BigCodeBench)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">5.15×–7.73×</div>
+        <div class="metric-label">Fused Single-Kernel Triton Scatter</div>
+        <div class="metric-sub">~1.29 TB/s HBM2 at 8K on A100, 50% host RAM savings, bitwise parity</div>
+      </div>
+    </div>
+
+    <div class="serving-pillars">
+      <div><strong>Fused Triton KV Scatter.</strong> Replaces 36-layer (vLLM) / 72-call (SGLang) Python loops with one fused kernel (<code>grid=(T, L)</code>) and automatic PyTorch fallback.</div>
+      <div><strong>Half-RAM Token-First Pinned DMA.</strong> Stores packed KV in <code>[T, L, H_kv, 2*D]</code> pinned RAM (50% RAM savings) so L1-skip and block slices stay contiguous and pinned.</div>
+      <div><strong>L1 GPU + L2 PIC Synergy.</strong> Preserves native L1 GPU prefix hits (vLLM prefix caching &amp; SGLang RadixCache) and transfers only uncached suffixes from L2 pinned RAM.</div>
+    </div>
+
+    <div class="results-tabs" role="tablist" aria-label="Native serving efficiency tables">
+      <button type="button" id="tab-serving-e2e" role="tab" aria-selected="true" aria-controls="serving-e2e" tabindex="0">6-Dataset E2E (L4)</button>
+      <button type="button" id="tab-serving-8k" role="tab" aria-selected="false" aria-controls="serving-8k" tabindex="-1">8K Latency (L4)</button>
+      <button type="button" id="tab-serving-triton" role="tab" aria-selected="false" aria-controls="serving-triton" tabindex="-1">Triton &amp; A100 Ablation</button>
+    </div>
+
+    <div id="serving-e2e" class="results-panel" role="tabpanel" aria-labelledby="tab-serving-e2e">
+      <div class="data-table-wrap" tabindex="0" role="region" aria-label="6-dataset continuous-batching E2E throughput table">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Dataset (n)</th>
+              <th class="num">vLLM Full</th>
+              <th class="num">vLLM PIC+ATTUNER</th>
+              <th class="num">vLLM Speedup</th>
+              <th class="num">SGLang Full</th>
+              <th class="num">SGLang PIC+ATTUNER</th>
+              <th class="num">SGLang Speedup</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>BigCodeBench (667)</td><td class="num">1723.4 s</td><td class="num"><strong>825.9 s</strong></td><td class="num accent">2.09×</td><td class="num">1858.9 s</td><td class="num"><strong>776.9 s</strong></td><td class="num accent">2.39×</td></tr>
+            <tr><td>LogicBench (760)</td><td class="num">1044.0 s</td><td class="num"><strong>521.6 s</strong></td><td class="num accent">2.00×</td><td class="num">1164.8 s</td><td class="num"><strong>524.0 s</strong></td><td class="num accent">2.22×</td></tr>
+            <tr><td>MuSiQue (2,417)</td><td class="num">341.1 s</td><td class="num"><strong>172.7 s</strong></td><td class="num accent">1.98×</td><td class="num">351.0 s</td><td class="num"><strong>226.2 s</strong></td><td class="num accent">1.55×</td></tr>
+            <tr><td>CHAMP (223)</td><td class="num">822.0 s</td><td class="num"><strong>568.0 s</strong></td><td class="num accent">1.45×</td><td class="num">755.0 s</td><td class="num"><strong>574.1 s</strong></td><td class="num accent">1.32×</td></tr>
+            <tr><td>MedCalc-Bench (1,100)</td><td class="num">1267.5 s</td><td class="num"><strong>881.4 s</strong></td><td class="num accent">1.44×</td><td class="num">1447.3 s</td><td class="num"><strong>968.1 s</strong></td><td class="num accent">1.49×</td></tr>
+            <tr><td>TheoremQA (747)</td><td class="num">754.5 s</td><td class="num"><strong>601.2 s</strong></td><td class="num accent">1.25×</td><td class="num">751.2 s</td><td class="num"><strong>701.6 s</strong></td><td class="num accent">1.07×</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><td><strong>Total (5,914 examples)</strong></td><td class="num"><strong>5952.5 s</strong></td><td class="num"><strong>3570.8 s</strong></td><td class="num accent"><strong>1.67×</strong></td><td class="num"><strong>6328.1 s</strong></td><td class="num"><strong>3770.9 s</strong></td><td class="num accent"><strong>1.68×</strong></td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="results-note">Qwen3-4B (Merged) on NVIDIA L4 24GB, continuous batching (<code>bs=0</code>), 100% RAM-resident. <code>Full</code> disables L1 prefix caching (full-recompute baseline); <code>PIC+ATTUNER</code> enables L1+L2 synergy. <a href="https://github.com/EIT-NLP/Agentic-Context-KV-Reuse/blob/main/docs/SERVING.md" target="_blank" rel="noopener noreferrer">Serving guide &nearr;</a></p>
+    </div>
+
+    <div id="serving-8k" class="results-panel" role="tabpanel" aria-labelledby="tab-serving-8k" hidden>
+      <div class="data-table-wrap" tabindex="0" role="region" aria-label="Single-request 8K latency table">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Engine (L4 24GB, 8K context)</th>
+              <th class="num">Full TTFT</th>
+              <th class="num">PIC+ATTUNER TTFT (Warm-L2)</th>
+              <th class="num">TTFT Speedup</th>
+              <th class="num">Decode TPOT</th>
+              <th class="num">E2E (32 tok)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>vLLM 0.34</strong> (Merged)</td><td class="num">1674.4 ms</td><td class="num"><strong>176.8 ms</strong></td><td class="num accent">9.47×</td><td class="num">38.0 ms/tok (0 overhead)</td><td class="num accent">2.10×</td></tr>
+            <tr><td><strong>SGLang 1.0</strong> (Merged)</td><td class="num">1631.1 ms</td><td class="num"><strong>171.9 ms</strong> <span class="muted-inline">(Warm-L1: 56.2 ms)</span></td><td class="num accent">9.49× <span class="muted-inline">(29.01× L1)</span></td><td class="num">37.6 ms/tok (0 overhead)</td><td class="num accent">2.08×</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="results-note">Single-request median latency on NVIDIA L4 24GB (8K cached artifact + 24 online query tokens). Single-Engine PEFT LoRA adds only +0.4 ms/tok on SGLang 1.0 (2.06× E2E-32). <a href="https://github.com/EIT-NLP/Agentic-Context-KV-Reuse/blob/main/docs/SERVING.md" target="_blank" rel="noopener noreferrer">Serving guide &nearr;</a></p>
+    </div>
+
+    <div id="serving-triton" class="results-panel" role="tabpanel" aria-labelledby="tab-serving-triton" hidden>
+      <div class="data-table-wrap" tabindex="0" role="region" aria-label="A100 Triton scatter microbenchmark and BigCodeBench ablation">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>A100-40GB Benchmark (Qwen3-4B)</th>
+              <th class="num">PyTorch / Baseline</th>
+              <th class="num">Optimized (Triton / L1+L2)</th>
+              <th class="num">Speedup</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Scatter 512 tok (72 MB) · vLLM / SGLang</td><td class="num">0.770 ms / 1.141 ms</td><td class="num"><strong>0.150 ms / 0.148 ms</strong></td><td class="num accent">5.15× / 7.73×</td></tr>
+            <tr><td>Scatter 4096 tok (576 MB) · vLLM / SGLang</td><td class="num">3.204 ms / 1.967 ms</td><td class="num"><strong>0.945 ms / 0.920 ms</strong></td><td class="num accent">3.39× / 2.14×</td></tr>
+            <tr><td>Scatter 8192 tok (1152 MB) · vLLM / SGLang</td><td class="num">6.155 ms / 3.659 ms</td><td class="num"><strong>1.835 ms / 1.787 ms</strong></td><td class="num accent">3.35× / 2.05× (~1.29 TB/s)</td></tr>
+            <tr><td>BigCodeBench (n=667) · vLLM Full vs. Old PIC</td><td class="num">326.7 s (Full) / 350.0 s (Old PIC)</td><td class="num"><strong>260.7 s</strong> (Triton+Half-RAM, L1 off)</td><td class="num accent">1.25× vs. Full / 1.34× vs. Old</td></tr>
+            <tr><td>BigCodeBench (n=667) · vLLM Full vs. L1+L2</td><td class="num">326.7 s (Full) / 350.0 s (Old PIC)</td><td class="num"><strong>160.5 s</strong> (Triton+Half-RAM+L1 on)</td><td class="num accent">2.04× vs. Full / 2.18× vs. Old</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="results-note">All Triton scatter lengths verified 100% bitwise equal (<code>torch.equal</code>) to the PyTorch reference. RAM-resident MuSiQue Shard 0 (<code>n=805</code>) completes in <strong>13.81 s</strong> on A100 vLLM. <a href="https://github.com/EIT-NLP/Agentic-Context-KV-Reuse/blob/main/docs/SERVING.md" target="_blank" rel="noopener noreferrer">Serving guide &nearr;</a></p>
+    </div>
   </div>
 </section>
 
