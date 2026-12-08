@@ -5,7 +5,7 @@ Project website for **ATTUNER: Recomputation-Free Agentic Context KV Reuse**.
 - [Project page](https://skycxh.github.io/attuner-project-page/)
 - [Paper](https://arxiv.org/abs/2609.36722)
 - [Hugging Face Paper](https://huggingface.co/papers/2609.36722)
-- [Research code](https://github.com/EIT-NLP/Attuner-Recomputation-free-KV-Reuse)
+- [Research code](https://github.com/EIT-NLP/Agentic-Context-KV-Reuse)
 
 This is a static website with original paper figures and a recorded BigCodeBench terminal demonstration.
 

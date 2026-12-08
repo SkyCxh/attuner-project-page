@@ -85,8 +85,33 @@ video:focus-visible, [tabindex="0"]:focus-visible {
 .button:hover { background: #222222; color: white; text-decoration: none; }
 .button-icon { display: block; width: 17px; height: 17px; object-fit: contain; filter: brightness(0) invert(1); }
 .button-icon.brand-icon { width: 20px; height: 20px; filter: none; }
-.section-nav { display: flex; justify-content: center; gap: 24px; margin-top: 20px; font-size: 14px; }
+.section-nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 24px; margin-top: 20px; font-size: 14px; }
 .section-nav a { color: var(--muted); }
+.hero-update { margin: 18px auto 0; max-width: 780px; font-size: 13.5px; line-height: 1.6; }
+.hero-update a {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fafafa;
+  color: var(--ink);
+  transition: border-color .15s, background .15s;
+}
+.hero-update a:hover { border-color: #bcbcbc; background: var(--surface); text-decoration: none; }
+.update-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--link);
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .2px;
+}
 
 /* Shared section typography and the real terminal video. */
 h2 { margin: 0; font: 600 32px/1.3 var(--display); letter-spacing: -.6px; }
@@ -121,6 +146,79 @@ h2 { margin: 0; font: 600 32px/1.3 var(--display); letter-spacing: -.6px; }
   background: var(--ink);
   color: white;
 }
+
+/* Native Serving (vLLM & SGLang) showcase. */
+.serving-section { padding-top: 56px; padding-bottom: 54px; border-bottom: 1px solid var(--line); }
+.serving-section code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface);
+  font: 13.5px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.serving-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+.metric-card {
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fafafa;
+}
+.metric-value {
+  font: 700 28px/1.2 var(--display);
+  letter-spacing: -.6px;
+  color: var(--link);
+}
+.metric-label { margin-top: 6px; font: 600 14px/1.4 var(--display); color: var(--ink); }
+.metric-sub { margin-top: 6px; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+.serving-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 22px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.data-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e4e4e4;
+  border-radius: 6px;
+  background: white;
+}
+.data-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.data-table th, .data-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid #efefef;
+  text-align: left;
+  white-space: nowrap;
+}
+.data-table thead th {
+  background: #fafafa;
+  color: var(--muted);
+  font: 600 12.5px/1.4 var(--display);
+  border-bottom: 1px solid var(--line);
+}
+.data-table tfoot td {
+  background: #fafafa;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+.data-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.data-table .accent { color: var(--link); font-weight: 600; }
+.muted-inline { color: var(--muted); font-weight: 400; font-size: 12.5px; }
+.serving-quickstart { margin-top: 28px; }
+.toolbar-actions { display: flex; align-items: center; gap: 14px; }
+.toolbar-actions a { font-size: 12.5px; font-weight: 500; }
 
 /* Method and full-dataset results. */
 .method-section { padding-top: 60px; padding-bottom: 54px; }
@@ -200,6 +298,12 @@ h2 { margin: 0; font: 600 32px/1.3 var(--display); letter-spacing: -.6px; }
   .results-tabs { gap: 6px; }
   .results-tabs button { padding: 7px 10px; font-size: 12px; }
   .method-section { padding-top: 40px; padding-bottom: 36px; }
+  .serving-section { padding-top: 38px; padding-bottom: 38px; }
+  .serving-metrics, .serving-pillars { grid-template-columns: 1fr; gap: 12px; }
+  .metric-card { padding: 16px 18px; }
+  .metric-value { font-size: 24px; }
+  .hero-update { font-size: 12px; }
+  .hero-update a { border-radius: 10px; padding: 8px 12px; }
   .paper-summary { font-size: 15px; }
   .paper-subsection { margin-top: 32px; }
   .paper-subsection h3 { font-size: 20px; }
